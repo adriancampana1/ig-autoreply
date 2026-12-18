@@ -171,11 +171,12 @@ export function automationFormPage(input: {
             <p data-reply-preview class="whitespace-pre-line min-w-0 pt-0.5 text-sm leading-relaxed [overflow-wrap:anywhere]" aria-live="polite"></p>
           </div>
         </div>`)}
-      ${formSection(step(4), 'dm-title', 'Mensagem no Direct', 'Enviada uma vez para quem comentou. Pode ter link. A Meta recomenda terminar com "(mensagem automática)". Limite: 1000 caracteres simples; emojis e acentos contam mais.', html`
+      ${formSection(step(4), 'dm-title', 'Mensagem no Direct', 'Enviada uma vez para quem comentou. Pode ter link. Use {usuario} para chamar a pessoa pelo nome (sem @). A Meta recomenda terminar com "(mensagem automática)". Limite: 1000 caracteres simples; emojis e acentos contam mais.', html`
         <div class="space-y-2">
-          <textarea id="dmText" name="dmText" rows="5" data-max-bytes="1000" class="${textareaClass('field-sizing-content min-h-32')}" aria-labelledby="dm-title" placeholder="Ex.: Oi! Aqui está o link: https://… (mensagem automática)" required ${errors.dmText ? html`aria-invalid="true" aria-describedby="dm-error"` : ''}>${values.dmText}</textarea>
+          <textarea id="dmText" name="dmText" rows="5" data-max-bytes="1000" class="${textareaClass('field-sizing-content min-h-32')}" aria-labelledby="dm-title" placeholder="Ex.: Oi {usuario}! Aqui está o link: https://… (mensagem automática)" required ${errors.dmText ? html`aria-invalid="true" aria-describedby="dm-error"` : ''}>${values.dmText}</textarea>
           ${fieldError(errors.dmText, 'dm-error')}
           <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" data-insert-token="{usuario}" data-insert-target="dmText" class="${buttonClass('secondary', 'px-3')}">${icon('AtSign')}Inserir {usuario}</button>
             <button type="button" data-append-text="(mensagem automática)" class="${buttonClass('secondary', 'px-3')}">${icon('Plus')}Adicionar “(mensagem automática)”</button>
             <p class="ml-auto text-xs text-muted-foreground tabular-nums" data-counter-for="dmText" aria-live="polite"></p>
           </div>

@@ -55,7 +55,8 @@ async function execute(deps: WorkerDeps, job: ClaimedJob, account: Account): Pro
     setLastVariationIndex(deps.db, automation.id, index);
     return id;
   }
-  const { messageId } = await deps.client.sendPrivateReply(token, account.igId, job.commentId, automation.dmText);
+  const dmText = renderReply(automation.dmText, job.commenterUsername, { mention: false });
+  const { messageId } = await deps.client.sendPrivateReply(token, account.igId, job.commentId, dmText);
   if (account.messagingDisabled) setMessagingDisabled(deps.db, account.id, false, deps.now());
   return messageId;
 }

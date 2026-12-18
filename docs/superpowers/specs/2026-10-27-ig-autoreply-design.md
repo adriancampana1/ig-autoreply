@@ -240,7 +240,7 @@ Um comentário vira **interação** somente se **todas** as condições forem ve
 1. `entry.id` corresponde a uma conta conectada e com status ativo.
 2. O autor **não** é a própria conta: `from.id ≠ ig_id` e sem `self_ig_scoped_id`.
 3. `media.id` tem uma automação **ativa**.
-4. O texto normalizado contém alguma palavra-chave normalizada. A normalização é: minúsculas, remoção de acentos (NFD), colapso de espaços e casamento por palavra ou frase inteira (`\b`), para evitar que "link" case dentro de "linkedin".
+4. O texto normalizado contém alguma palavra-chave normalizada. A normalização é: minúsculas, remoção de acentos (NFD), colapso de espaços e casamento em qualquer parte do texto, para que "pizza" case com "pizzaaa" ou "eupizza" (efeito aceito: também casa com "pizzaria"; evitar palavras-chave muito curtas).
 5. O comentário tem menos de 7 dias (no webhook, assume-se recente; no reconciler, usa-se `timestamp`).
 6. Ainda **não** existe interação com o mesmo `comment_id` (índice único).
 7. A pessoa (`from.id`) ainda **não** recebeu ação nesta automação. A regra é: **1 resposta pública + 1 DM por pessoa por post**. Casos que não cumprem a regra 7 são gravados como `skipped` com o motivo.
@@ -423,7 +423,7 @@ Retenção: `webhook_events` por 30 dias e `interactions`/`jobs` por 90 dias, co
 TDD com Vitest em todos os módulos de lógica.
 
 - **Unitários:**
-  - normalização e casamento de palavras-chave (acentos, maiúsculas, palavra inteira, emojis);
+  - normalização e casamento de palavras-chave (acentos, maiúsculas, palavra em qualquer parte do texto, emojis);
   - sorteio de variações sem repetição;
   - substituição de `{usuario}`;
   - validação de assinatura (válida, inválida, ausente);
