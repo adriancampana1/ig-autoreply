@@ -54,6 +54,17 @@ describe('runWorkerTick', () => {
     expect(status.status).toBe('done');
   });
 
+  it('substitui {usuario} na DM pelo nome de quem comentou, sem @', async () => {
+    const t = setup();
+    t.db.prepare('UPDATE automations SET dm_text = ?').run('Oi {usuario}! Aqui está o link (mensagem automática)');
+    t.comment('C1');
+    t.advance(30_000);
+    await runWorkerTick(t.deps);
+    t.advance(30_000);
+    await runWorkerTick(t.deps);
+    expect(t.client.sendPrivateReply).toHaveBeenCalledWith('plain:enc-token', 'IG1', 'C1', 'Oi ana! Aqui está o link (mensagem automática)');
+  });
+
   it('respeita 8s entre ações da mesma conta (reagenda sem contar tentativa)', async () => {
     const t = setup();
     t.comment('C1');

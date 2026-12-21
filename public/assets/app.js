@@ -9,7 +9,9 @@
       if (!counter) return;
       const max = Number(field.dataset.maxBytes);
       const update = () => {
-        const used = encoder.encode(field.value).length;
+        // Na DM, {usuario} vira o @ de quem comentou (até 30 caracteres): conta o pior caso, igual ao servidor.
+        const value = field.id === 'dmText' ? field.value.replace(/\{usuario\}/gi, 'x'.repeat(30)) : field.value;
+        const used = encoder.encode(value).length;
         counter.textContent = `${used}/${max}`;
         counter.classList.toggle('text-destructive', used > max);
         counter.classList.toggle('font-medium', used > max);
@@ -28,7 +30,10 @@
     });
     root.querySelectorAll('[data-insert-token]').forEach((button) => {
       button.addEventListener('click', () => {
-        const field = lastFocusedVariation ?? root.querySelector('textarea[name="variations"]');
+        const target = button.dataset.insertTarget;
+        const field = target
+          ? root.querySelector(`#${target}`)
+          : lastFocusedVariation ?? root.querySelector('textarea[name="variations"]');
         if (!field) return;
         const token = button.dataset.insertToken;
         const start = field.selectionStart ?? field.value.length;

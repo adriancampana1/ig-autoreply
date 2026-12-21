@@ -8,30 +8,32 @@ export function normalizeText(value: string): string {
     .trim();
 }
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 /**
- * Retorna a primeira palavra-chave (no formato original) encontrada no texto como palavra ou frase inteira,
- * ignorando maiúsculas e acentos. Ex.: "link" casa com "Me manda o LINK!" mas não com "linkedin".
+ * Retorna a primeira palavra-chave (no formato original) encontrada em qualquer parte do texto,
+ * ignorando maiúsculas e acentos. Ex.: "pizza" casa com "PIZZAAA!!", "eupizza" e "pizzaria".
  */
 export function findMatchingKeyword(text: string, keywords: readonly string[]): string | null {
   const haystack = normalizeText(text);
   for (const keyword of keywords) {
     const needle = normalizeText(keyword);
-    if (!needle) continue;
-    const pattern = new RegExp(`(^|[^\\p{L}\\p{N}_])${escapeRegExp(needle)}(?=$|[^\\p{L}\\p{N}_])`, 'u');
-    if (pattern.test(haystack)) return keyword;
+    if (needle && haystack.includes(needle)) return keyword;
   }
   return null;
 }
 
-/** Substitui {usuario} por @username (ou remove o marcador se o username for desconhecido). */
-export function renderReply(template: string, username: string | null | undefined): string {
-  const mention = username ? `@${username}` : '';
-  return template
-    .replace(/\{usuario\}/gi, () => mention)
+/**
+ * Substitui {usuario} por @username (ou só username, com mention: false, para a DM).
+ * Se o username for desconhecido, remove o marcador e o espaço que sobraria antes da pontuação.
+ */
+export function renderReply(
+  template: string,
+  username: string | null | undefined,
+  options: { mention?: boolean } = {},
+): string {
+  const name = username ? `${options.mention === false ? '' : '@'}${username}` : '';
+  let text = template.replace(/\{usuario\}/gi, () => name);
+  if (!name) text = text.replace(/[ \t]+(?=[,.!?;:])/g, '');
+  return text
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/[ \t]+\n/g, '\n')
     .trim();

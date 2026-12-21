@@ -36,6 +36,12 @@ export function readAutomationForm(body: Record<string, unknown>): AutomationFor
   };
 }
 
+/** O @ do Instagram tem até 30 caracteres: a DM precisa caber no limite mesmo com o nome mais longo no lugar de {usuario}. */
+const MAX_USERNAME_LENGTH = 30;
+function withLongestUsername(text: string): string {
+  return text.replace(/\{usuario\}/gi, 'x'.repeat(MAX_USERNAME_LENGTH));
+}
+
 /** Regras da spec §8.2: ≥ 1 palavra-chave, ≥ 3 variações, DM ≤ 1000 bytes. */
 export function validateAutomationForm(
   values: AutomationFormValues,
@@ -57,7 +63,7 @@ export function validateAutomationForm(
   else if (variations.some((v) => v.length > LIMITS.maxVariationLength)) errors.variations = 'Cada versão pode ter até 300 caracteres.';
 
   if (!dmText) errors.dmText = 'Escreva a mensagem do Direct.';
-  else if (utf8ByteLength(dmText) > LIMITS.maxDmBytes) errors.dmText = 'A mensagem do Direct está longa demais. Encurte um pouco.';
+  else if (utf8ByteLength(withLongestUsername(dmText)) > LIMITS.maxDmBytes) errors.dmText = 'A mensagem do Direct está longa demais. Encurte um pouco.';
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {

@@ -36,6 +36,15 @@ describe('validateAutomationForm', () => {
     expect(ok).toMatchObject({ ok: true, data: { keywords: ['a', 'b'], publicVariations: ['x', 'y', 'z'] } });
   });
 
+  it('conta {usuario} na DM como um @ de 30 caracteres no limite de 1000 bytes', () => {
+    const base = { accountId: 1, mediaId: '1', keywords: 'a', variations: ['x', 'y', 'z'] };
+    expect(validateAutomationForm({ ...base, dmText: `Oi {usuario} ${'a'.repeat(966)}` })).toMatchObject({ ok: true });
+    expect(validateAutomationForm({ ...base, dmText: `Oi {usuario} ${'a'.repeat(967)}` })).toMatchObject({
+      ok: false,
+      errors: { dmText: 'A mensagem do Direct está longa demais. Encurte um pouco.' },
+    });
+  });
+
   it('normaliza quebras de linha CRLF e CR para LF nas variações e na DM', () => {
     const values = readAutomationForm({
       accountId: '1',

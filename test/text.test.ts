@@ -23,9 +23,17 @@ describe('findMatchingKeyword', () => {
     expect(findMatchingKeyword('me manda o Link', keywords)).toBe('link');
   });
 
-  it('não casa dentro de outra palavra', () => {
-    expect(findMatchingKeyword('me segue no linkedin', keywords)).toBeNull();
-    expect(findMatchingKeyword('preçoso', keywords)).toBeNull();
+  it('casa a palavra em qualquer parte do comentário, com o que vier antes ou depois', () => {
+    expect(findMatchingKeyword('pizzaaa', ['pizza'])).toBe('pizza');
+    expect(findMatchingKeyword('PIZZAAAA!!! 🍕', ['pizza'])).toBe('pizza');
+    expect(findMatchingKeyword('eupizza', ['pizza'])).toBe('pizza');
+    expect(findMatchingKeyword('quero pízzaaa por favor', ['pizza'])).toBe('pizza');
+    expect(findMatchingKeyword('me segue no linkedin', keywords)).toBe('link');
+  });
+
+  it('não casa quando a palavra está incompleta ou separada', () => {
+    expect(findMatchingKeyword('piza', ['pizza'])).toBeNull();
+    expect(findMatchingKeyword('piz za', ['pizza'])).toBeNull();
   });
 
   it('ignora palavras-chave vazias e texto sem correspondência', () => {
@@ -54,6 +62,11 @@ describe('renderReply', () => {
 
   it('não interpreta padrões especiais de substituição no username', () => {
     expect(renderReply('Oi {usuario}', '$&x')).toBe('Oi @$&x');
+  });
+
+  it('sem menção (DM), substitui {usuario} pelo nome sem @', () => {
+    expect(renderReply('Oi {usuario}! Aqui está o link', 'maria', { mention: false })).toBe('Oi maria! Aqui está o link');
+    expect(renderReply('Oi {usuario}, tudo bem?', null, { mention: false })).toBe('Oi, tudo bem?');
   });
 });
 
